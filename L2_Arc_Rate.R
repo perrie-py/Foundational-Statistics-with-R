@@ -1,51 +1,46 @@
+# LELA60141: Foundational Statistics with R -- Coursework 
+
 Data <- load(file.choose())
-View(Data)
+
+#### Loading Libraries ####
 library("ggplot2")
 library(tidyverse)
 library(car)
 
-# column names
-colnames(l2rate)
-# speaker, sex, age, years_uk, task, artic_rate
 
-rownames(l2rate)
-# 1 - 144
+# column names 
+colnames(l2rate) # speaker, sex, age, years_uk, task, artic_rate
+rownames(l2rate) # 1 - 144
 
 #check all 3 tasks have equal participants 
-table(l2rate$task)
+table(l2rate$task) # yes
 # does every speaker have 3 rows?
-table(table(l2rate$speaker))
+table(table(l2rate$speaker)) # yes
 
 #### 1 - DEMOGRAPHICS ####
 
 #ignore tables, just to remind of which variables are demographic!
 # each speaker gives 3 results, so this must be broken down 
 speakers <- l2rate[l2rate$task == "READ",]
-
-
 ## SEX ##
 table(speakers$sex)
 # 19 female, 29 male 
-
 ## AGE ##
 table(speakers$age)
 mean(speakers$age)
 sd(speakers$age)
-range(speakers$age)
+range(speakers$age)# RESULTS: mean = 38, sd = 8.807637, range = 22 58
 
-# RESULTS: mean = 38, sd = 8.807637, range = 22 58
 
-## YEARS UK ##
+#### Length of Residence in UK ####
 table(speakers$years_uk)
 mean(speakers$years_uk)
 sd(speakers$years_uk)
 range(speakers$years_uk)
-
 #RESULTS: mean = 10.10208, sd = 5.642265, range = 0.8 19.0
 
-####  2 - DESCRIPTIVE STATISTICS ABOUT ARTICULATION RATE ####
-table(l2rate$task)
-# CONV 48, PIC 48, READ 48
+####  2 - DESCRIPTIVE STATISTICS ####
+table(l2rate$task) # CONV 48, PIC 48, READ 48
 
 
 # mean + sd of artic_rate by task
@@ -63,8 +58,13 @@ l2rate %>%
 #2 PIC    4.25 0.463  3.15  4.99  4.28
 #3 READ   4.81 0.380  3.70  5.54  4.89
 
+
+#### 3 - VISUALISATION of Figures 1 & 2 ####
+
+### Figure 1. Distribution of articulation rate (syllables per second) across all three tasks (n = 144). ###
 ggplot(l2rate, aes(x = artic_rate)) +
-  geom_histogram() +
+  geom_histogram(fill = "aliceblue",
+                 colour = "black") +
   labs(
     x = "Articulation rate (syllables per second)", 
     y = "Number of observations"
@@ -72,18 +72,8 @@ ggplot(l2rate, aes(x = artic_rate)) +
   theme_minimal()
 # unimodal with slight negative skew
 
-#### 3 - VISUALISATION ####
 
-# Basic scatter plot: plot(x, y), ignore
-plot(l2rate$years_uk, l2rate$artic_rate,
-     main = "Title to be edited", # Title
-     xlab = "Length of UK Residency (Years)",               # X-axis label
-     ylab = "Articulation Rate (syllables per second)",           # Y-axis label                                # Point shape (19 is solid circle)
-     col = "black",                             # Point color
-     cex = 1.2,)                                # Point size
-
-
-# multicoloured task + slope
+### Figure 2. Articulation Rate by Task and Length of Residence, with a separate regression line for each task. ### 
 ggplot(l2rate, aes(x = years_uk, y = artic_rate, colour = task)) +
   geom_point(alpha = 1) +
   geom_smooth(method = "lm") +
@@ -201,20 +191,15 @@ vif(m1)
 #years_uk    1  1               1
 #task        1  2               1
 
-## Normality of Residuals ##
-
-hist(m2$residuals)
-# roughly symmetric, unimodal and centred on 0
-# slight bump in the right tail, but not a strong skew 
-
-# mostly unimodal
-
+## Visualisation of Figure 4 ####
 qqnorm(m2$residuals)
 qqline(m2$residuals)
 # points follow the line close through middle of distribution
 # small departures at both end, but minor
 # residuals are approximately normally distributed 
 
+
+### Visualisation Figure 3 ####
 ## CONSTANT VARIANCE ##
 plot(fitted(m2), m2$residuals)
 # residuals scattered evenly above and below 0, with no funnel shape 
